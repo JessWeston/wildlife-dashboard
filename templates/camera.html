@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ camera.camera_id if camera else 'Camera' }} · History</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; background: #f4f6f5; color: #1b2421; padding: 24px; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #1e7f5c; text-decoration: none; font-weight: 600; }
+    h1 { margin: 0 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .card { background: #fff; border: 1px solid #dde3e0; border-radius: 10px; overflow: hidden; }
+    .card img { width: 100%; height: 180px; object-fit: cover; display: block; }
+    .meta { padding: 10px 12px; font-size: 0.82rem; color: #47534e; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <a class="back" href="/">← Back to Dashboard</a>
+  <h1>{{ camera.camera_id if camera else 'Camera Not Found' }}</h1>
+  <div class="grid">
+    {% for img in images %}
+      <div class="card">
+        <a href="/images/{{ img.file_path }}" target="_blank">
+          <img src="/images/{{ img.file_path }}" alt="{{ img.captured_at }}" loading="lazy" />
+        </a>
+        <div class="meta">
+          <strong>{{ img.captured_at }}</strong><br />
+          Battery: {{ img.battery_pct if img.battery_pct is not none else '—' }}% ·
+          SD Free: {{ img.sd_free_pct if img.sd_free_pct is not none else '—' }}%<br />
+          Temp: {{ img.temperature_c if img.temperature_c is not none else '—' }}°C ·
+          Signal: {{ img.signal or '—' }} · Trigger: {{ img.trigger_mode or '—' }}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</body>
+</html>

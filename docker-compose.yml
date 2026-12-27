@@ -1,0 +1,22 @@
+services:
+  dashboard:
+    build: .
+    container_name: wildlife-dashboard
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8080"]
+
+  worker:
+    build: .
+    container_name: wildlife-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data
+    command: ["python", "ingest.py"]

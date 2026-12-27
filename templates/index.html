@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wildlife Camera Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f6f5; --card: #ffffff; --text: #1b2421; --muted: #5b6964;
+      --green: #1e7f5c; --amber: #c77700; --red: #c62828; --border: #dde3e0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .stat .label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat .val { font-size: 1.7rem; font-weight: 700; margin-top: 4px; }
+    .stat.alert .val { color: var(--red); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column; transition: transform 0.12s; }
+    .card:hover { transform: translateY(-2px); }
+    .card.overdue { border: 2px solid var(--red); }
+    .thumb { width: 100%; height: 185px; object-fit: cover; background: #e3e8e6; }
+    .card-body { padding: 14px; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .cam-id { font-weight: 700; font-size: 1.05rem; }
+    .badge { font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 99px; color: #fff; background: var(--green); }
+    .badge.red { background: var(--red); }
+    .bar-wrap { margin: 8px 0; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 3px; color: var(--muted); }
+    .bar { height: 8px; background: #e8ecea; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; border-radius: 99px; }
+    .fill.ok { background: var(--green); }
+    .fill.warn { background: var(--amber); }
+    .fill.bad { background: var(--red); }
+    .meta { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+    .empty { background: var(--card); border: 1px dashed var(--border); border-radius: 12px; padding: 40px; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Wildlife Camera Dashboard</h1>
+      <div class="subtitle">Local Network Only · Te Korowai o Waiheke</div>
+    </div>
+    <div class="subtitle">Overdue threshold: &gt; 7 days silent</div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="label">Total Cameras</div><div class="val">{{ stats.total }}</div></div>
+    <div class="stat {% if stats.overdue > 0 %}alert{% endif %}"><div class="label">Overdue (&gt;7d)</div><div class="val">{{ stats.overdue }}</div></div>
+    <div class="stat {% if stats.low_battery > 0 %}alert{% endif %}"><div class="label">Low Battery (&lt;20%)</div><div class="val">{{ stats.low_battery }}</div></div>
+    <div class="stat {% if stats.low_sd > 0 %}alert{% endif %}"><div class="label">Low SD (&lt;15%)</div><div class="val">{{ stats.low_sd }}</div></div>
+  </section>
+
+  {% if cameras %}
+  <section class="grid">
+    {% for cam in cameras %}
+      {% set b = cam.last_battery_pct if cam.last_battery_pct is not none else 0 %}
+      {% set s = cam.last_sd_free_pct if cam.last_sd_free_pct is not none else 0 %}
+      <a class="card {% if cam.overdue %}overdue{% endif %}" href="/camera/{{ cam.camera_id }}">
+        {% if cam.latest_file_path %}
+          <img class="thumb" src="/images/{{ cam.latest_file_path }}" alt="{{ cam.camera_id }}" loading="lazy" />
+        {% else %}
+          <div class="thumb"></div>
+        {% endif %}
+        <div class="card-body">
+          <div class="row">
+            <span class="cam-id">{{ cam.camera_id }}</span>
+            {% if cam.overdue %}
+              <span class="badge red">Silent {{ cam.days_silent }}d</span>
+            {% else %}
+              <span class="badge">Active</span>
+            {% endif %}
+          </div>
+
+          <div class="bar-wrap">
+            <div class="bar-label"><span>Battery</span><span>{{ cam.last_battery_pct if cam.last_battery_pct is not none else '—' }}%</span></div>
+            <div class="bar"><div class="fill {% if b >= 40 %}ok{% elif b >= 20 %}warn{% else %}bad{% endif %}" style="width: {{ b }}%"></div></div>
+          </div>
+
+          <div class="bar-wrap">
+            <div class="bar-label">
+              <span>SD Free</span>
+              <span>{{ cam.last_sd_free_pct if cam.last_sd_free_pct is not none else '—' }}%{% if cam.last_sd_free_gb is not none %} ({{ cam.last_sd_free_gb }} / {{ cam.last_sd_total_gb }} GB){% endif %}</span>
+            </div>
+            <div class="bar"><div class="fill {% if s >= 30 %}ok{% elif s >= 15 %}warn{% else %}bad{% endif %}" style="width: {{ s }}%"></div></div>
+          </div>
+
+          <div class="meta">Last photo: {{ cam.last_captured_at or 'Unknown' }}</div>
+        </div>
+      </a>
+    {% endfor %}
+  </section>
+  {% else %}
+    <div class="empty">
+      No camera images ingested yet. Check your <code>.env</code> credentials and run <code>docker compose logs -f worker</code>.
+    </div>
+  {% endif %}
+</body>
+</html>
