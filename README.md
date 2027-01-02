@@ -8,24 +8,24 @@ For managing wildlife photos emailed to my inbox from connected cameras
     2. Unzip the project and open Terminal in the wildlife-dashboard folder:
     Bash
 
-       > cd ~/Downloads/wildlife-dashboard
+    ``` cd ~/Downloads/wildlife-dashboard
 
     3. Create your .env file from the example:
     Bash
 
-       > cp .env.example .env
+    ``` cp .env.example .env
 
     4. Open .env and replace xxxx xxxx xxxx xxxx with a Google App Password generated for photos@tekorowaiowaiheke.org (Google Account → Security → 2-Step Verification → App passwords).
 
     5. Start the system:
     Bash
 
-       > docker compose up -d --build
+    ``` docker compose up -d --build
 
     6. View logs (optional) to watch it pull in your first emails:
     Bash
 
-       > docker compose logs -f worker
+    ``` docker compose logs -f worker
 
     Open the dashboard:
 
