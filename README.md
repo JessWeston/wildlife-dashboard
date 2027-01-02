@@ -6,8 +6,8 @@ For managing wildlife photos emailed to my inbox from connected cameras
 1. Install Docker Desktop for Mac (Apple Silicon or Intel) from docker.com and open it so the Docker engine is running.
 
 2. Unzip the project and open Terminal in the wildlife-dashboard folder:
-   >Bash
-   >cd ~/Downloads/wildlife-dashboard
+   '''Bash
+   '''cd ~/Downloads/wildlife-dashboard
 
 3. Create your .env file from the example:
     Bash
