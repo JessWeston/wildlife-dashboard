@@ -8,12 +8,12 @@ For managing wildlife photos emailed to my inbox from connected cameras
 2. Unzip the project and open Terminal in the wildlife-dashboard folder:
     Bash
 
-    > cd ~/Downloads/wildlife-dashboard
+    >cd ~/Downloads/wildlife-dashboard
 
 3. Create your .env file from the example:
     Bash
 
-    ``` cp .env.example .env
+    ```cp .env.example .env
 
 4. Open .env and replace xxxx xxxx xxxx xxxx with a Google App Password generated for photos@tekorowaiowaiheke.org (Google Account → Security → 2-Step Verification → App passwords).
 
