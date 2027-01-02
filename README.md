@@ -1,7 +1,7 @@
 # wildlife-dashboard
 For managing wildlife photos emailed to my inbox from connected cameras
 
-## Mac Setup Instructions
+## Mac Setup Instructions ##
 
     1. Install Docker Desktop for Mac (Apple Silicon or Intel) from docker.com and open it so the Docker engine is running.
 
