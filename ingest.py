@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from email.header import decode_header
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from time import sleep
 
 import requests
 from dotenv import load_dotenv
@@ -174,11 +175,13 @@ def poll_inbox() -> None:
                 # 2. Fetch only the Message-ID header first (very fast)
                 res_hdr, hdr_data = mail.fetch(eid, "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])")
                 if res_hdr != "OK" or not hdr_data or not isinstance(hdr_data[0], tuple):
+                    sleep(0.2)
                     continue
 
                 hdr_msg = email.message_from_bytes(hdr_data[0][1])
                 message_id = (hdr_msg.get("Message-ID") or "").strip()
                 if not message_id:
+                    sleep(0.2)
                     continue
 
                 # Skip if already ingested, failed, or skipped previously
@@ -188,11 +191,14 @@ def poll_inbox() -> None:
                     (message_id, message_id),
                 ).fetchone()
                 if already_done:
+                    # Sleep to avoid triggering disconnect by server
+                    sleep(0.2)
                     continue
 
                 # 3. Only now fetch the full email
                 res, msg_data = mail.fetch(eid, "(RFC822)")
                 if res != "OK" or not msg_data:
+                    sleep(0.2)
                     continue
 
                 raw_email = msg_data[0][1]
